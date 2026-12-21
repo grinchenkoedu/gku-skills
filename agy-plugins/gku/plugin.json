@@ -1,0 +1,11 @@
+{
+  "name": "gku",
+  "version": "1.0.0",
+  "description": "Chained development skills: /gku:init, /gku:audit, /gku:research, /gku:plan, /gku:implement, /gku:review, /gku:fix, /gku:pr, /gku:pr-review, /gku:pr-resolve, /gku:verify. Repository-agnostic via a cached repo profile; economical by design (sequential execution, chat-first output, resumable work).",
+  "license": "MIT",
+  "author": {
+    "name": "Borys Grinchenko Kyiv Metropolitan University",
+    "url": "https://github.com/grinchenkoedu/gku-skills"
+  },
+  "repository": "https://github.com/grinchenkoedu/gku-skills"
+}

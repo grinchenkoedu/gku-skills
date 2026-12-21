@@ -127,6 +127,17 @@ want php-app        'bin/console' 'symfony app'
 want entry-points   'bin/console' 'symfony app'
 want library-layout 'src'         'symfony app'
 
+# Dual-profile tracking: an untracked .claude/repo-profile.json must NOT mask a
+# git-tracked (untrusted) .gemini/repo-profile.json.
+dual="$(mktemp -d)"; fixtures+=("$dual")
+mkdir -p "$dual/.claude" "$dual/.gemini"
+printf '{"baseBranch":"main"}\n' > "$dual/.claude/repo-profile.json"
+printf '{"baseBranch":"main"}\n' > "$dual/.gemini/repo-profile.json"
+( cd "$dual" && git init -q . && git add .gemini/repo-profile.json && git -c user.email=t@e -c user.name=t commit -qm init )
+out="$(cd "$dual" && bash "$survey")"
+want profile         '.gemini/repo-profile.json' 'dual profile'
+want profile-tracked 'YES'                       'dual profile'
+
 # A command that hangs must not hang the skill this runs before. The fake docker
 # here sleeps for 30s; the survey has to give up on it and finish anyway — and on
 # a machine with no timeout tool, which is the ordinary macOS case.

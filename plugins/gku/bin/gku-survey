@@ -75,11 +75,31 @@ say base-branch "${bb:-unknown}"
 say remotes "$(git remote -v 2>/dev/null | awk '{print $1" "$2}' | sort -u | tr '\n' ';' | sed 's/;$//')"
 
 # 2. Standards doc — the first that exists, in the order the profile prefers
-say standards-doc "$(for f in AGENTS.md CLAUDE.md CONTRIBUTING.md README.md; do [ -f "$f" ] && { echo "$f"; break; }; done)"
+say standards-doc "$(for f in AGENTS.md CLAUDE.md GEMINI.md CONTRIBUTING.md README.md; do [ -f "$f" ] && { echo "$f"; break; }; done)"
 
 # The profile itself: a tracked one is not executed (reference/untrusted-input.md)
-say profile "$( [ -f .claude/repo-profile.json ] && echo present || echo missing )"
-say profile-tracked "$(git ls-files --error-unmatch .claude/repo-profile.json >/dev/null 2>&1 && echo 'YES — do not execute it' || echo no)"
+# Check both host paths so an untracked Claude profile never masks a tracked Gemini one (or vice versa).
+prof_files=""
+tracked_files=""
+for pf in .claude/repo-profile.json .gemini/repo-profile.json; do
+  if [ -f "$pf" ]; then
+    prof_files="${prof_files:+$prof_files, }$pf"
+    if git ls-files --error-unmatch "$pf" >/dev/null 2>&1; then
+      tracked_files="${tracked_files:+$tracked_files, }$pf"
+    fi
+  fi
+done
+if [ -n "$prof_files" ]; then
+  say profile "present ($prof_files)"
+  if [ -n "$tracked_files" ]; then
+    say profile-tracked "YES — do not execute it ($tracked_files)"
+  else
+    say profile-tracked no
+  fi
+else
+  say profile missing
+  say profile-tracked no
+fi
 
 # 3. Family markers
 say manifests "$(present composer.json composer.lock package.json package-lock.json yarn.lock pnpm-lock.yaml pyproject.toml requirements.txt setup.py Pipfile poetry.lock Cargo.toml go.mod Gemfile Makefile version.php)"
@@ -116,4 +136,4 @@ say timeout-tool "${TO:-none}"
 say gh "$(bound 5 sh -c 'gh auth status 2>&1' | grep -E 'Logged in|not logged' | head -1 | sed 's/^[[:space:]]*//' || echo 'gh not installed')"
 say tasks "$( [ -d .tasks ] && ls -1 .tasks 2>/dev/null | wc -l | tr -d ' ' || echo 'no .tasks/')"
 say reports "$( [ -d .gku/reports ] && ls -1 .gku/reports 2>/dev/null | wc -l | tr -d ' ' || echo 'no .gku/reports/')"
-say ignored "$(for p in .claude/repo-profile.json .gku/ .tasks/; do printf '%s=%s ' "$p" "$(git check-ignore -q "$p" 2>/dev/null && echo yes || echo no)"; done)"
+say ignored "$(for p in .claude/repo-profile.json .gemini/repo-profile.json .gku/ .tasks/; do printf '%s=%s ' "$p" "$(git check-ignore -q "$p" 2>/dev/null && echo yes || echo no)"; done)"

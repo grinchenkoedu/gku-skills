@@ -18,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash evals/run-all.sh
+      - run: python3 scripts/build-agy.py --check
 
   shellcheck:
     name: shellcheck
@@ -30,7 +31,7 @@ jobs:
       # on these files are deliberate — single-quoted greps that must not
       # expand, ls where a count is all that is wanted — and a newer shellcheck
       # than the runner's would otherwise fail a build by adding notices.
-      - run: shellcheck --severity=warning plugins/gku/scripts/*.sh plugins/gku/bin/* evals/*.sh evals/*/*.sh
+      - run: shellcheck --severity=warning plugins/gku/scripts/*.sh plugins/gku/bin/* agy-plugins/gku/scripts/*.sh agy-plugins/gku/bin/* evals/*.sh evals/*/*.sh
 
   plugin:
     name: plugin validate

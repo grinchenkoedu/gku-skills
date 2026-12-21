@@ -42,6 +42,18 @@ case_ gemini      ''                                            gemini
 case_ unknown     ''                                            codex aider
 case_ all         'agy: @agy\ncopilot: @copilot\nopencode: @opencode' agy copilot opencode gemini codex
 
+# Under Antigravity (PLUGIN_ROOT set), exclude agy and offer claude instead.
+agy_dir="$work/agy-host"; mkdir -p "$agy_dir"
+for s in claude agy copilot opencode gemini; do
+  printf '#!/bin/sh\nexit 0\n' > "$agy_dir/$s"; chmod +x "$agy_dir/$s"
+done
+agy_got="$(PLUGIN_ROOT=/tmp/gku PATH="$agy_dir:/usr/bin:/bin" /bin/bash "$agents" 2>&1)"
+agy_want="$(printf 'claude: %s/claude\ncopilot: %s/copilot\nopencode: %s/opencode' "$agy_dir" "$agy_dir" "$agy_dir")"
+if [ "$agy_got" != "$agy_want" ]; then
+  printf 'FAIL  agy-host\n  want: %s\n  got:  %s\n' "$(printf '%s' "$agy_want" | tr '\n' '|')" "$(printf '%s' "$agy_got" | tr '\n' '|')"
+  fails=$((fails + 1))
+fi
+
 if [ "$fails" -eq 0 ]; then
   printf 'agents: every case lists what it should\n'
 else

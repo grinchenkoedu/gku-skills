@@ -235,10 +235,12 @@ an argument always wins.
   language of the title and the body when you have no prose of the developer's to go on.
 - **How** — two or three bullets, only where a reviewer would otherwise have to reverse-engineer
   the approach. Skip it for an obvious change.
-- **Testing** — what was actually run, quoted, under `reference/exec.md`'s rule on fresh
-  evidence. **If nothing was run, say that.** Never write "tests pass" as a formality; a
-  description that claims verification which did not happen is worse than one that admits the
-  gap. Point at `/gku:verify`.
+- **Verification** — a compact summary of what actually ran on `HEAD`, under
+  `reference/exec.md`'s rule on fresh evidence: tests (quoted result or `not run`),
+  lint/build, `/gku:review` verdict (or `not run`), `/gku:verify` verdict (or `not run`), and
+  the `Ruling:` count if any commits carry one. **If nothing was run, say that.** Never
+  write "tests pass" as a formality; a description that claims verification which did not
+  happen is worse than one that admits the gap. Point at `/gku:verify`.
 - **Notes** — schema change, version bump, migration, config or secret needed, and anything
   deliberately left out of scope.
 

@@ -153,6 +153,10 @@ when the criterion guards data, a permission or the live site.
 
 No task file → say so in one line, and skip it. The commit messages are not criteria.
 
+When the task file has a `## Do not touch` list, check `git diff --name-only <base>...HEAD`
+(plus uncommitted edits) against it: an unexplained edit to a listed path is a WARNING, or a
+BLOCKER when it guards data, permissions, or the live site.
+
 ## Step 3 — Review against this repository
 
 Open the profile's `standardsDoc` and apply *its* rules. There is no built-in style guide
@@ -264,6 +268,11 @@ found here costs a minute; found in production it costs a white page.
   result, and check the diff for constructs newer than the target allows.
 - No `lint` command, or `exec` fell back to a host without the toolchain → skip it and say the
   review is unlinted. Never report a lint that did not run.
+- **Lock files in the diff** → when lock files changed, run the ecosystem's read-only audit
+  (`composer audit`, `npm audit --omit=dev`, or `pip-audit -r <changed-file>` when auditing a
+  requirements file — skip `pip-audit` if the container's installed environment does not match
+  the diff) through `exec.prefix` when available and online, quoting its summary line (note that
+  it contacts the registry; if offline, report it as skipped).
 
 ## Step 5 — Who else depends on what changed
 
@@ -320,6 +329,9 @@ A review with a blocker and no report file is unfinished.
 
 ## Step 6 — Say it
 
+Read `output.md` beside this file for the criteria table, finding bullet format, `.gku/learned.md`
+proposal rule, closing security-coverage line, and special-diff edge cases.
+
 Return the review as your answer — it lands in the conversation — and when step 5b wrote a
 report, end with its absolute path on its own line. Lead with the verdict:
 
@@ -333,40 +345,7 @@ the rest follow the run's language (`reference/language.md`, rule 4):
 
 > **2 BLOCKERS** — спочатку виправити — or — **Ready** — можна пушити, 3 попередження варто глянути
 
-When step 2b ran, the criteria come next, before any finding — one row each:
-
-| Criterion | Status | Shown by |
-|---|---|---|
-| <the criterion, shortened> | met / partly / missing / not yet | `<path:line>` or the command |
-
-Then, per finding, one bullet: absolute `path:line`, one sentence on the problem, one
-sentence on the fix, and the line of evidence. Group by severity, blockers first. Collapse
-nits into a single short list.
-
-**When a finding is a kind of mistake this repository will make again** — the same defect in a
-second place, or a rule the standards doc does not state and this diff broke — propose one line
-for `.gku/learned.md`, dated, about the repository rather than this change:
-
-> Proposed for `.gku/learned.md`: `<date> — <the rule, in one line>`
-
-Propose it; do not write it. `/gku:fix` records it when it fixes the finding. Most reviews have
-nothing to propose; say nothing then.
-
-Close with one line naming what you checked and did not find problems in — conventions, lint,
-tests, data safety, wiring, **and the security pass by its parts** (injection, escaping,
-login and permission checks, CSRF, secrets, files, outbound requests — whichever applied to
-this diff) — so a clean review reads as *covered*, not *skipped*. Name any file you judged from
-the diff alone, say so if the lint step was skipped, and say so if any part of the security
-pass was not done and why. A review with no security line is an unfinished review.
-
-**Then name the next step**, on its own line. A review that ends in a list leaves the developer
-to work out what to do with it, which is a step they should not have to take:
-
-- **blockers or warnings** → `/gku:fix` applies them, one commit each, re-checking every finding
-  against the code first. It asks how far down the list to go, nits included, so do not decide
-  that here.
-- **nits only, or clean** → `/gku:pr` opens the pull request; `/gku:verify` first if the change
-  needs proving rather than re-reading.
+**Then name the next step**, on its own line (see `output.md` for routing).
 
 **On a branch built by hand, do not name `/gku:fix` as the next step** — it commits, and the
 point of a `**Mode:** manual` plan is that the developer's commits are theirs. Hand the findings
@@ -403,15 +382,5 @@ findings is as long as its findings and no longer.
 
 ## Edge cases
 
-- **Only lock files changed** → review the dependency delta; a major version jump is a
-  WARNING, transitive-only changes are informational.
-- **Schema changes** (`db/install.xml`, `db/upgrade.php`, migrations, `schema.sql`) → extra
-  scrutiny: a dropped column or table, a new `NOT NULL` with no backfill, or a removed index
-  with no replacement is a BLOCKER. For Moodle, the `version.php` bump is mandatory.
-- **Generated or built files in the diff** (`amd/build/`, compiled assets) → note whether they
-  match their sources; do not review them line by line.
-- **Fixtures or seed data** → real names, real emails, real student records are a BLOCKER.
-  Test data should be obviously fake.
-- **Very large diff** → still review, risk-ranked, and say plainly how much you covered.
-  Suggest splitting only when the bulk is modifications to existing code; a large pile of new
-  self-contained files with tests is fine.
+See `output.md` beside this file for lock-file-only diffs, schema changes, generated assets,
+fixtures/seed data, and very large diffs.

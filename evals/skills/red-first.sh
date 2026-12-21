@@ -17,7 +17,7 @@ set -u
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 skills="$root/plugins/gku/skills"
-for s in fix implement; do
+for s in fix implement pr-resolve; do
   [ -f "$skills/$s/SKILL.md" ] || { printf 'no %s/SKILL.md under %s\n' "$s" "$skills" >&2; exit 1; }
 done
 
@@ -30,6 +30,7 @@ has() { printf '%s' "$1" | grep -qF -e "$2"; }
 
 fixf="$(flat "$skills/fix/SKILL.md")"
 impf="$(flat "$skills/implement/SKILL.md")"
+resf="$(flat "$skills/pr-resolve/SKILL.md")"
 
 # fix: the test comes first, and its failure has to be the right one.
 has "$fixf" 'Make it fail first, when a test can show it' \
@@ -54,9 +55,17 @@ has "$impf" "the task file's Type: is bug" \
   || note 'implement: a task file of Type: bug is built and covered after, never shown red'
 has "$impf" 'it has to fail, and fail for the right reason' \
   || note 'implement: test-first order no longer demands the failure before the code'
+has "$impf" 'Quote that failing line' \
+  || note 'implement: test-first order does not require quoting the failing line'
+
+# pr-resolve: behavioural findings write a failing test first, guarded on host/worktree.
+has "$resf" 'Make it fail first, when a test can show it' \
+  || note 'pr-resolve: behavioural review fixes do not write a failing test first'
+has "$resf" 'the test from 2 now passes' \
+  || note 'pr-resolve: red test is never seen to turn green before committing'
 
 if [ "$fails" -eq 0 ]; then
-  printf 'red-first: fix and implement show a bug-fix test failing before it passes\n'
+  printf 'red-first: fix, implement and pr-resolve show a bug-fix test failing before it passes\n'
 else
   printf 'red-first: %s problem(s)\n' "$fails" >&2
 fi

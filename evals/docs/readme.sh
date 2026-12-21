@@ -51,7 +51,9 @@ for doc in README.md README.uk.md; do
     'gku-hud@grinchenkoedu' \
     'claude plugin update gku@grinchenkoedu' \
     'evals/hud/never.sh' \
-    'evals/hud/commands.sh'
+    'evals/hud/commands.sh' \
+    'agy-plugins/gku' \
+    'build-agy.py'
   do
     grep -qE "$token" "$f" || note "$doc: never mentions ${token%%|*}"
   done

@@ -165,6 +165,52 @@ rm -f "$work/.gku/auto-run"
 repo_cases 'jq-repo'
 [ -x "$nojq/git" ] && repo_cases 'no-jq-repo' "$nojq"
 
+# Antigravity PreToolUse hook protocol: exits 0 always; emits {"decision":"deny","reason":...}
+# on refusal and empty stdout (never "decision":"allow", which auto-approves past user prompts)
+# when the guard has no objection.
+agy_run() { # agy_run <label> <expected decision: allow|deny> <json-escaped command> [PATH] [payload_override]
+  local label="$1" want="$2" cmd="$3" path="${4-}" payload="${5-}" out rc
+  [ -n "$payload" ] || payload="$(printf '{"cwd":"%s","toolCall":{"name":"run_command","args":{"CommandLine":"%s"}}}' "$work" "$cmd")"
+  if [ -n "$path" ]; then
+    out="$( cd "$work" && printf '%s' "$payload" | PATH="$path" /bin/bash "$guard" 2>/dev/null )"
+  else
+    out="$( cd "$work" && printf '%s' "$payload" | "$guard" 2>/dev/null )"
+  fi
+  rc=$?
+  if [ "$want" = "allow" ]; then
+    if [ "$rc" -ne 0 ] || [ -n "$out" ]; then
+      printf 'FAIL  %-10s want=empty-allow rc=%s out=%s  %s\n' "$label" "$rc" "$out" "$cmd"
+      fails=$((fails + 1))
+    fi
+  else
+    if [ "$rc" -ne 0 ] || ! printf '%s' "$out" | grep -q '"decision"[[:space:]]*:[[:space:]]*"deny"'; then
+      printf 'FAIL  %-10s want=deny rc=%s out=%s  %s\n' "$label" "$rc" "$out" "$cmd"
+      fails=$((fails + 1))
+    fi
+  fi
+}
+
+agy_cases() {
+  local label="$1" path="${2-}"
+  agy_run "$label" deny  'git push --force origin x' "$path"
+  agy_run "$label" deny  'git commit --amend -m \"x\"' "$path"
+  agy_run "$label" deny  'git push origin main' "$path"
+  agy_run "$label" deny  'gh pr review 12 --approve' "$path"
+  agy_run "$label" allow 'git push origin feature/x' "$path"
+  agy_run "$label" allow 'ls -la' "$path"
+}
+
+agy_cases 'agy-jq'
+[ -x "$nojq/sed" ] && agy_cases 'agy-nojq' "$nojq"
+
+# Antigravity payload with workspacePaths and no cwd must still find .gku/auto-run (both jq and no-jq).
+agy_ws="$work/agy-ws"; mkdir -p "$agy_ws/.gku"
+printf 'started in eval\n' > "$agy_ws/.gku/auto-run"
+ws_payload="$(printf '{"workspacePaths":["%s"],"toolCall":{"name":"run_command","args":{"CommandLine":"gh pr merge 12"}}}' "$agy_ws")"
+agy_run 'agy-ws-jq'   deny 'gh pr merge 12' '' "$ws_payload"
+[ -x "$nojq/sed" ] && agy_run 'agy-ws-nojq' deny 'gh pr merge 12' "$nojq" "$ws_payload"
+rm -rf "$agy_ws"
+
 rm -rf "$work"
 if [ "$fails" -eq 0 ]; then
   printf 'guard: all cases pass\n'
