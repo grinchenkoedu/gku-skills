@@ -96,7 +96,7 @@ Stop as soon as the family is clear. This should be a handful of file checks, no
    commands stored here.
 1. **Base branch** — `git symbolic-ref refs/remotes/origin/HEAD` (strip `refs/remotes/origin/`).
    Falls back to whichever of `master` / `main` exists. Do not assume.
-2. **Standards doc** — first of `AGENTS.md`, `GEMINI.md`, `CONTRIBUTING.md`, `README.md` that
+2. **Standards doc** — first of `AGENTS.md`, `GEMINI.md` (or `CLAUDE.md`), `CONTRIBUTING.md`, `README.md` that
    exists. Skills read *this* file for conventions; there is no hardcoded rules file.
 3. **Family**, by marker file:
 
@@ -320,8 +320,8 @@ These skills are built to be run often on a modest plan, so every one of them ob
 limits. If you are extending a skill, keep them.
 
 - **Sub-agents only as the plugin's own, each pinned to a model in `plugins/gku/agents/`.**
-  `gku:reviewer` (Sonnet) does every review, in a fresh context; `gku:runner` (Haiku) runs a
-  long test or lint and returns only its failures; `gku:scout` (Haiku) sweeps, only behind
+  `reviewer` (Sonnet) does every review, in a fresh context; `runner` (Haiku) runs a
+  long test or lint and returns only its failures; `scout` (Haiku) sweeps, only behind
   `--deep`. Never a general-purpose agent, never two at once. The guard does not see a
   sub-agent's commands, so each agent's prompt forbids them itself.
 - **Never spawn background agent fleets or workflow runs.** A single session does the work.

@@ -7,7 +7,9 @@
 #    with reason on stderr when refused, 0 when allowed.
 # 2. Antigravity PreToolUse hook on run_command (in hooks.json): reads
 #    toolCall.args.CommandLine on stdin, exits 0 and emits
-#    {"decision":"deny","reason":"..."} or {"decision":"allow"} on stdout.
+#    {"decision":"deny","reason":"..."} when refused, or exits 0 with empty
+#    stdout when the guard has no objection (never {"decision":"allow"}, which
+#    would auto-approve arbitrary commands past user permission prompts).
 #
 # Refuses what reference/exec.md's "The guard" section lists:
 #   git push --force / --force-with-lease / -f
@@ -56,6 +58,9 @@ else
     is_antigravity=1
     cmd="$(field CommandLine '.toolCall.args.CommandLine')"
     hook_cwd="$(field cwd '.cwd')"
+    if [ -z "$hook_cwd" ]; then
+      hook_cwd="$(printf '%s' "$input" | sed -E -n 's/.*"workspacePaths"[[:space:]]*:[[:space:]]*\[[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p' | head -1)"
+    fi
   else
     cmd="$(field command '.tool_input.command')"
     hook_cwd="$(field cwd '.cwd')"
@@ -63,9 +68,6 @@ else
 fi
 
 allow() {
-  if [ "$is_antigravity" -eq 1 ]; then
-    printf '{"decision":"allow"}\n'
-  fi
   exit 0
 }
 

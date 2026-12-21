@@ -41,11 +41,9 @@ pass was not done and why. A review with no security line is an unfinished revie
 
 ## Edge cases
 
-- **Only lock files changed** (or lock files in the diff) → review the dependency delta; a
-  major version jump is a WARNING, transitive-only changes are informational. Run the
-  ecosystem's read-only audit (`composer audit`, `npm audit --omit=dev`, `pip-audit`) through
-  `exec.prefix` when available and online, quoting its summary line (note that it contacts the
-  network; if offline, report it as skipped).
+- **Only lock files changed** → review the dependency delta; a major version jump is a
+  WARNING, transitive-only changes are informational (step 4b runs the read-only dependency
+  audit when available and online).
 - **Schema changes** (`db/install.xml`, `db/upgrade.php`, migrations, `schema.sql`) → extra
   scrutiny: a dropped column or table, a new `NOT NULL` with no backfill, or a removed index
   with no replacement is a BLOCKER. For Moodle, the `version.php` bump is mandatory.

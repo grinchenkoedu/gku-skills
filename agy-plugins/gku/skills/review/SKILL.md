@@ -5,13 +5,14 @@ description: Review your own changes before you push or open a pull request, in 
 
 # /gku:review — check your own work before anyone else sees it
 
+> Read-only: never edit existing repository files.
+
 Run this when you think you are done. It reads what you changed and tells you what a careful
 reviewer would say, so you fix it before a bot or a colleague finds it.
 
 Review-only. It never edits your code, never commits, never pushes, never posts anything.
 
-**It runs in a fresh context**, on the plugin's `gku:reviewer` agent: it does not see the
-conversation that wrote the change, and nothing from that conversation costs it a token. What it
+**Run in a fresh context**: on a direct `/gku:review`, dispatch `reviewer` with `invoke_subagent` (passing this file's path, the base branch, and any matching task file) so it does not see the conversation that wrote the change, and nothing from that conversation costs it a token. What it
 needs, it reads — the branch, the task file, the commit bodies, and the arguments below. The
 review comes back into the conversation as its answer, where `/gku:fix` finds it.
 
@@ -24,15 +25,14 @@ review comes back into the conversation as its answer, where `/gku:fix` finds it
 - `--manual` — the branch was built by hand. The task file's `**Mode:** manual` line says the
   same; this is how you say it when there is no task file, since the review cannot see you say
   it in the conversation.
-- `--deep` — hand step 5's caller and consumer lookup to `gku:scout`, on a small fast model, to
+- `--deep` — hand step 5's caller and consumer lookup to `scout`, on a small fast model, to
   sweep the whole tree. Costs more; use it for changes that touch shared code.
 - `--report` — also write a report file under `.gku/reports/`. By default the review stays in
   the conversation.
 
 ## Step 1 — Work out what changed
 
-The branch and the working tree, gathered before this skill ran — read them here rather than
-asking git again. The status is cut at 40 lines, so a long one is a sample, not the whole
+The branch and the working tree, run these commands now and read their output. The status is cut at 40 lines, so a long one is a sample, not the whole
 tree — count it with `git status --porcelain | wc -l` if the number matters:
 
 `git branch --show-current 2>/dev/null || true`
@@ -262,6 +262,10 @@ found here costs a minute; found in production it costs a white page.
   result, and check the diff for constructs newer than the target allows.
 - No `lint` command, or `exec` fell back to a host without the toolchain → skip it and say the
   review is unlinted. Never report a lint that did not run.
+- **Lock files in the diff** → when lock files changed, run the ecosystem's read-only audit
+  (`composer audit`, `npm audit --omit=dev`, `pip-audit`) through `exec.prefix` when available
+  and online, quoting its summary line (note that it contacts the registry; if offline, report
+  it as skipped).
 
 ## Step 5 — Who else depends on what changed
 
@@ -287,7 +291,7 @@ one of them changes and another consumes — the route and its client, the libra
 its caller — is the reason they were changed together, and grep in one checkout cannot see the
 other. Read both sides in full, inside the cap; a side that was not updated is a BLOCKER.
 
-**With `--deep`**, dispatch `gku:scout` with the list of names, old and new, and wait for its
+**With `--deep`**, dispatch `scout` with the list of names, old and new, and wait for its
 answer: it sweeps the whole tree and returns the hits; you judge them. Without `--deep`, grep
 yourself, for what is renamed, removed or changed only — that is where a missed dependant breaks
 the site — and skip the rest.
@@ -327,8 +331,7 @@ report, end with its absolute path on its own line. Lead with the verdict:
 > **Ready to push** — or — **2 blockers first** — or — **Ready, with 3 warnings worth a look**
 
 **Its label stays English in every language.** The plugin's hooks read the verdict line for the
-word `blocker` or `Ready` — `scripts/review-report.sh` to send a blocker review back for its
-report, `scripts/second-opinion-offer.sh` to make the offer — and a verdict they cannot read is
+word `blocker` or `Ready` — downstream tools and scripts parse that keyword — and a verdict they cannot read is
 one they do nothing about. In another language, open the line with the English label and let
 the rest follow the run's language (`reference/language.md`, rule 4):
 
@@ -346,10 +349,17 @@ it is there if they would rather it were applied for them.
 Suggest it; do not run it. This skill does not edit, and the developer decides whether a finding
 is worth acting on.
 
-**Do not offer a second opinion yourself.** The plugin's hook,
-`scripts/second-opinion-offer.sh`, makes sure the session that started this review asks the
-developer once your answer is back, naming the agents installed. A line from you would only
-repeat it.
+## Step 6b — Offer a second opinion
+
+On a direct interactive `/gku:review` (not an unattended `--auto` or cold `/gku:fix` run), run:
+
+```bash
+if command -v gku-agents >/dev/null 2>&1; then GKU_HOST=agy gku-agents; elif [ -x "$HOME/.gemini/config/plugins/gku/bin/gku-agents" ]; then GKU_HOST=agy "$HOME/.gemini/config/plugins/gku/bin/gku-agents"; fi 2>/dev/null || true
+```
+
+If the list is empty or the findings include a committed secret, stop here. Otherwise call
+`ask_question` (multi-select: one option per agent listed plus `None`, as section 1 of
+`reference/second-opinion.md` says) — never ask in plain prose.
 
 Keep it short. It is a message to a colleague: a clean review is a few lines, and one with
 findings is as long as its findings and no longer.

@@ -5,6 +5,8 @@ description: Open a pull request for the current branch, or update the one alrea
 
 # /gku:pr — open or update the pull request for this branch
 
+> Invoke only when explicitly requested by the developer.
+
 The step between "the change is done" and "somebody reviews it". It reads the branch, writes a
 description a reviewer can actually use, and either opens the pull request or updates the one
 already attached to this branch.
@@ -32,8 +34,7 @@ resolve it, and you pick. It never merges unless you ask it to, and never force-
 
 ## Step 1 — Preflight
 
-The branch and the working tree, gathered before this skill ran — read them here rather than
-asking git again. The status is cut at 40 lines, so a long one is a sample, not the whole
+The branch and the working tree, run these commands now and read their output. The status is cut at 40 lines, so a long one is a sample, not the whole
 tree — count it with `git status --porcelain | wc -l` if the number matters:
 
 `git branch --show-current 2>/dev/null || true`

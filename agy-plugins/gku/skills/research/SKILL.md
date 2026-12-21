@@ -5,6 +5,8 @@ description: Find the right answer across this repository and the internet — a
 
 # /gku:research — find the right answer, here and out there
 
+> Read-only: never edit existing repository files.
+
 `/gku:plan` answers from the code and the local data. Some questions need more than that: which
 library to pick for the runtime this project runs, why a dependency behaves this way in the
 version that is installed, whether a symptom is a bug somebody has already reported upstream,
@@ -40,7 +42,7 @@ follows it.
 
 - `--offline` — no searches, no fetches. Code and local data only; anything that would have
   needed the internet is marked `[unverified: offline]`.
-- `--deep` — hand the code search over a large unfamiliar area to `gku:scout`, the plugin's
+- `--deep` — hand the code search over a large unfamiliar area to `scout`, the plugin's
   sweeping agent on a small fast model. Doubles the web caps in step 4.
 - `--report` — also write the chat artifact to `.gku/reports/`. Chat is the default.
 
@@ -94,7 +96,7 @@ plugin. The function's signature, the exception it throws, the default it applie
 answers those without a query, for the right version, and a fact read there is
 `[from the code]`.
 
-With `--deep`, dispatch `gku:scout` with the terms and the area, and wait for its answer: it
+With `--deep`, dispatch `scout` with the terms and the area, and wait for its answer: it
 returns the files and lines; you judge them. Otherwise search yourself — `grep` is faster and
 costs nothing. Skimming a fetched page needs no agent: `WebFetch` already reads a page through a
 small model and answers the question you give it.
@@ -341,7 +343,7 @@ wants judged, `/gku:audit` when the question turned out to be about the whole re
 - **Data-safety rules apply to any strategy you propose** — see `reference/repo-profile.md`.
 - **Own work, a dependency, or an approved copy** — code from the web is described, never
   pasted (`reference/code-provenance.md`). Recommending a package is the way round.
-- **One sub-agent at most, only with `--deep`**: `gku:scout`, on a small fast model, for the
+- **One sub-agent at most, only with `--deep`**: `scout`, on a small fast model, for the
   code sweep.
 - **Ask in the chat, not in the result.** A question whose answer changes the result is asked
   before the result is written — batched into one round, each with a recommendation — and the

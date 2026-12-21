@@ -5,6 +5,8 @@ description: Build a task step by step in the current session — from a plan fi
 
 # /gku:implement — build it, one step at a time
 
+> Invoke only when explicitly requested by the developer.
+
 Takes a plan (or a brief, or a sentence) and builds it here, in this conversation, in order.
 
 It does **not** spawn a fleet of agents. Work happens sequentially in one working tree, which
@@ -56,8 +58,7 @@ notes it ends with. Without the flag, skip it — none of it applies.
 
 ## Step 1 — Set up
 
-The branch and the working tree, gathered before this skill ran — read them here rather than
-asking git again. The status is cut at 40 lines, so a long one is a sample, not the whole
+The branch and the working tree, run these commands now and read their output. The status is cut at 40 lines, so a long one is a sample, not the whole
 tree — count it with `git status --porcelain | wc -l` if the number matters:
 
 `git branch --show-current 2>/dev/null || true`
@@ -279,7 +280,7 @@ Run `profile.build` (when not `none`) and the profile's test command. Wrap them 
 profile's `timeoutTool` where there is one — **a hang is a failure**, not a reason to wait.
 When there is no timeout tool available, say so rather than dropping the timeout silently.
 
-**Hand a long run to `gku:runner`** — `invoke_subagent`, then wait for its answer. The brief is the
+**Hand a long run to `runner`** — `invoke_subagent`, then wait for its answer. The brief is the
 exact command, through `exec.prefix` and wrapped in the `timeoutTool` or saying there is none,
 and the directory to run it in. It returns the exit code, the result line and the failures
 verbatim, so the suite's whole output never lands in this session. A scoped run, and a suite

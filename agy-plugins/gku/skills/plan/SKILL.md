@@ -5,6 +5,8 @@ description: Turn a request — a sentence you type, or a markdown brief — int
 
 # /gku:plan — work out what to build, before building it
 
+> Read-only: never edit existing repository files.
+
 Give it a request in plain words, or point it at a markdown brief. It reads the code, checks
 its assumptions against real data where it can, asks you what the code cannot tell it, and
 produces a plan concrete enough that `/gku:implement` can execute it without thinking the
@@ -31,7 +33,7 @@ Quotes are optional — arguments are not shell-parsed, so the text arrives as t
 They are only useful for marking where prose ends when a flag follows it.
 - `--review` — a brief that already proposes a solution: judge that proposal instead of
   designing a fresh one (see step 7).
-- `--deep` — hand the code search over a large unfamiliar area to `gku:scout`, the plugin's
+- `--deep` — hand the code search over a large unfamiliar area to `scout`, the plugin's
   sweeping agent on a small fast model.
 - `--manual` — write the plan for a **person** to build by hand rather than for
   `/gku:implement`: the same investigation, a different file (see step 6b).
@@ -94,7 +96,7 @@ solves this is the best possible outcome: point at it and stop. Look before you 
 
 Read the profile's `standardsDoc` for the conventions the plan must follow.
 
-With `--deep`, dispatch `gku:scout` with the terms and the area, and wait for its answer: it
+With `--deep`, dispatch `scout` with the terms and the area, and wait for its answer: it
 sweeps a large unfamiliar area and returns the files and lines; you judge them. Otherwise search
 yourself — `grep` is faster than a sub-agent and costs nothing.
 

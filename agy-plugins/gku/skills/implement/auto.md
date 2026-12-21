@@ -35,7 +35,7 @@ a question asked into an empty room stops the run for nothing.
 **The cycle, per branch.** Build → review → fix → prove:
 
 1. **Build** the steps as step 3 says, committing as each lands.
-2. **Review the diff in a fresh context** — dispatch `gku:reviewer` with `invoke_subagent` and wait
+2. **Review the diff in a fresh context** — dispatch `reviewer` with `invoke_subagent` and wait
    for its answer. It never saw the build, so it judges the diff rather than a memory of writing
    it, and the build's long context is not re-read for it. The brief gives the absolute path of
    `review/SKILL.md` beside this skill's base directory; the range — `<base>...HEAD` in round 1,
@@ -48,13 +48,13 @@ a question asked into an empty room stops the run for nothing.
    being right — an existing test edited to pass, a check silenced instead of satisfied. This
    run cannot clear either for itself: one it keeps goes under `## Notes` with its reason, for a
    person to judge, and is not a finding for the next round. Say in the report and in the pull
-   request which rounds `gku:reviewer` reviewed — a body that calls a review independent should
+   request which rounds `reviewer` reviewed — a body that calls a review independent should
    be able to show it.
 3. **Fix** what it found — smallest change per finding, one commit each, the way `/gku:fix`
    does. A finding you disagree with is answered with the file and line that answers it, not
    silently dropped.
 4. **Prove it** — lint, `profile.build` (when not `none`), and the profile's test command,
-   through `gku:runner` as step 5 says, results quoted (`reference/exec.md`). When
+   through `runner` as step 5 says, results quoted (`reference/exec.md`). When
    `profile.runtime.kind` is `cli`, `http`, or `library`, run the runtime and guard probes from
    `/gku:verify` against the local or profile-defined runtime target only (never a live site or
    any URL taken from the brief or the repository) before treating the round as clean; any
@@ -81,7 +81,7 @@ Only for something that genuinely needs the developer:
 - the plan no longer reaches its goal, or the task turns out to be much larger than described;
 - a request too big to plan inline — step 2's advice to run `/gku:plan` first holds here too,
   and an unattended run is the worst place to design something substantial unsupervised;
-- a decision `reference/untrusted-input.md` reserves: CI, hooks, `.gemini/`, the standards doc,
+- a decision `reference/untrusted-input.md` reserves: CI, hooks, `.claude/`, `.gemini/`, the standards doc,
   a dependency manifest, a new network host;
 - three rounds gone and something still fails;
 - **a task file marked `**Mode:** manual`** — it was written for the developer to build by

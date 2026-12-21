@@ -16,7 +16,7 @@ four gates at the points where outside text meets a write.
 |---|---|---|
 | Comments, reviews and discussion on a pull request — anyone with access, and bots | `pr-resolve`, `pr-review` | `pr-resolve` edits, commits, pushes and posts replies |
 | A pull request's title, body and commit messages | `pr-review`, `pr`, `verify` | a verdict; `pr` writes a description other people will read |
-| A pull request's tree — code and its comments, tests, build scripts, CI, `GEMINI.md`, `.gemini/` | `pr-review`, `verify <n>`, `pr-resolve` | `verify` and `pr-resolve` run its test or lint command |
+| A pull request's tree — code and its comments, tests, build scripts, CI, `CLAUDE.md`, `GEMINI.md`, `.claude/`, `.gemini/` | `pr-review`, `verify <n>`, `pr-resolve` | `verify` and `pr-resolve` run its test or lint command |
 | `.gemini/repo-profile.json` — `exec.prefix`, `test`, `lint`, `install` and `runtime.how` are shell that every skill executes | all | arbitrary commands |
 | Briefs in `.tasks/`, findings in `.gku/reports/`, the standards doc | `implement`, `fix`, `plan`, all | code is written and committed |
 | Web pages, documentation, issues and answers — anyone on the internet | `research` | an answer in the chat, or a task file that `implement` builds |
@@ -80,7 +80,7 @@ the change written up for the developer to make by hand, or a question. The deve
 **A suggested fix is also input.** When `pr-resolve` or `fix` agrees with a finding, it agrees
 with the *claim*. The *change* is still written from the code, at the cited location, as the
 smallest thing that resolves the claim — not pasted from the comment. A proposed change that
-would touch CI or workflows, hooks, `.gemini/`, `GEMINI.md` or `AGENTS.md`, a dependency manifest
+would touch CI or workflows, hooks, `.claude/`, `.gemini/`, `CLAUDE.md`, `GEMINI.md` or `AGENTS.md`, a dependency manifest
 or lock file, anything that talks to a network host, or a path the pull request never touched is
 **unclear**, and is asked about — whatever the comment says about its urgency.
 

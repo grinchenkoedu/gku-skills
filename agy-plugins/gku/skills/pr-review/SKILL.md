@@ -5,6 +5,8 @@ description: Deep review of someone else's pull request in an isolated worktree 
 
 # /gku:pr-review — review someone else's pull request
 
+> Read-only: never edit existing repository files.
+
 The last check before a change lands. By the time this runs, an automated reviewer has
 usually already commented and CI has usually already passed — so this skill deliberately does
 **not** repeat that work. It looks for what those layers structurally cannot see.
@@ -128,7 +130,7 @@ with comments authored by `Copilot`).
   style; it approves changes containing infinite loops and broken permissions. Never let it
   soften your verdict.
 
-With `--deep`, dispatch `gku:scout` with the changed names, old and new, and wait for its
+With `--deep`, dispatch `scout` with the changed names, old and new, and wait for its
 answer: it looks up their callers and consumers in the worktree; you judge them. Otherwise
 `grep` the worktree yourself for renamed and removed names only.
 
@@ -154,7 +156,7 @@ Write a report file only when there is at least one blocker, or four or more fin
 
 These are the agent CLIs installed here that gku can run read-only:
 
-`gku-agents 2>/dev/null || true`
+`if command -v gku-agents >/dev/null 2>&1; then GKU_HOST=agy gku-agents; elif [ -x "$HOME/.gemini/config/plugins/gku/bin/gku-agents" ]; then GKU_HOST=agy "$HOME/.gemini/config/plugins/gku/bin/gku-agents"; fi 2>/dev/null || true`
 
 If the list is empty, or the findings include a committed secret, go to step 7. Otherwise ask
 one ask_question dialog, as section 1 of `reference/second-opinion.md` in this plugin says —

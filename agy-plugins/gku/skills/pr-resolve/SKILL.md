@@ -5,6 +5,8 @@ description: Work through the review comments on your own pull request, from any
 
 # /gku:pr-resolve — act on the comments on your pull request
 
+> Invoke only when explicitly requested by the developer.
+
 Someone (usually the automated reviewer, sometimes a colleague) left comments. This works
 through all of them in one pass, without touching whatever you currently have checked out.
 
@@ -31,8 +33,7 @@ Required either way: there is no default target. This skill changes files and pu
 
 ## Step 1 — Work out which pull request, and where
 
-The branch and the working tree, gathered before this skill ran — read them here rather than
-asking git again. The status is cut at 40 lines, so a long one is a sample, not the whole
+The branch and the working tree, run these commands now and read their output. The status is cut at 40 lines, so a long one is a sample, not the whole
 tree — count it with `git status --porcelain | wc -l` if the number matters:
 
 `git branch --show-current 2>/dev/null || true`

@@ -5,6 +5,8 @@ description: Check that a change actually works — run the project's tests, the
 
 # /gku:verify — prove it works
 
+> Read-only: never edit existing repository files.
+
 Tests passing and a feature working are different claims. This skill makes both, separately,
 and says which one it can actually support.
 
@@ -23,8 +25,7 @@ Local only. It never touches a live system and never writes to the pull request.
 
 ## Step 1 — Preflight, and be honest about blockers
 
-The branch and the working tree, gathered before this skill ran — read them here rather than
-asking git again. The status is cut at 40 lines, so a long one is a sample, not the whole
+The branch and the working tree, run these commands now and read their output. The status is cut at 40 lines, so a long one is a sample, not the whole
 tree — count it with `git status --porcelain | wc -l` if the number matters:
 
 `git branch --show-current 2>/dev/null || true`
@@ -103,7 +104,7 @@ gap, and the report must say so** — silence is not coverage.
 Run `profile.build` (when not `none`) and the profile's test command, wrapped in its
 `timeoutTool`. Prefer the scoped form first (the tests covering what changed), then widen if it
 is quick. A wide run that prints more than a few lines — and the same command on the base
-branch, below — goes to `gku:runner` with `invoke_subagent`: the brief is the exact command through
+branch, below — goes to `runner` with `invoke_subagent`: the brief is the exact command through
 `exec.prefix` and the directory, and it returns the exit code, the result line and the failures
 verbatim. Wait for its answer.
 

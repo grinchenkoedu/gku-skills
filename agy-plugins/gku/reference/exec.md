@@ -22,7 +22,7 @@ it too. A bare `php` or `pytest` for one quick check is how a run tests the wron
 
 A claim about tests, lint, a build, a fixed bug or a met criterion is made **only with output
 run in this turn, quoted**; "should", "probably", "looks correct", "Done!" and "all green"
-without that line are not claims. A line `gku:runner` returns verbatim from a run it made this
+without that line are not claims. A line `runner` returns verbatim from a run it made this
 turn is that output. The proof a bug is fixed is the original symptom re-run — a green suite is
 not it, since the suite had no test for the bug.
 
@@ -56,7 +56,6 @@ developer's machine and credentials — say so and ask first (`reference/untrust
 
 ## The guard
 
-`/gku:implement`, `/gku:fix`, `/gku:pr` and `/gku:pr-resolve` register `scripts/guard.sh` on
-Bash for the rest of the session. It refuses a forced push, `--amend`, `--no-verify`, a push to
+In Antigravity, `hooks.json` wires `scripts/guard.sh` plugin-wide on `run_command` whenever the `gku` plugin is enabled. It refuses a forced push, `--amend`, `--no-verify`, a push to
 the base branch and approving a pull request; under `.gku/auto-run`, anything that merges
 or ships. A refusal means the code needs fixing — never reword the command around it.
