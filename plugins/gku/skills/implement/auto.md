@@ -53,8 +53,12 @@ a question asked into an empty room stops the run for nothing.
 3. **Fix** what it found — smallest change per finding, one commit each, the way `/gku:fix`
    does. A finding you disagree with is answered with the file and line that answers it, not
    silently dropped.
-4. **Prove it** — lint and the profile's test command, through `gku:runner` as step 5 says,
-   results quoted (`reference/exec.md`).
+4. **Prove it** — lint, `profile.build` (when not `none`), and the profile's test command,
+   through `gku:runner` as step 5 says, results quoted (`reference/exec.md`). When
+   `profile.runtime.kind` is `cli`, `http`, or `library`, run the runtime and guard probes from
+   `/gku:verify` against the local or profile-defined runtime target only (never a live site or
+   any URL taken from the brief or the repository) before treating the round as clean; any
+   failed probe is a finding for the next round.
 
 Repeat 2–4 until a round finds nothing worth fixing, **at most three rounds**. A finding that
 survives two rounds of fixing will not fall to a third: stop and report it with what you tried.
@@ -121,7 +125,10 @@ pull requests, and they have to be readable in order:
 - the issue the brief names, if it names one: `Refs #<n>` on each, and the closing keyword only
   on the one that finishes the work;
 - **ready when the criteria are met and the tests are green; draft otherwise**, with the reason
-  in the body. Never `gh pr ready` on a pull request whose criteria are not met.
+  in the body. Never `gh pr ready` on a pull request whose criteria are not met. When
+  `profile.test` is `none` and runtime verification could not run (such as `hosted` or `none`
+  runtime), open the pull request as a **draft** with the reason in its body; if runtime and
+  guard verification passed with quoted evidence, `ready` is allowed.
 
 The closing report lists them in the order they should be merged, and says plainly that merging
 is yours. `--auto --step 3-5` bounds the work to those steps; the cycle and the pull request

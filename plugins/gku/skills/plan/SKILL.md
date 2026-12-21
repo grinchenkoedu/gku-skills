@@ -152,7 +152,9 @@ one waiting, and a visible progress indicator or a lock on a resource that must 
 mid-change is the right tool.
 
 The plan must be concrete: real file paths, real function and class names, an order, and an
-explicit list of what **not** to touch.
+explicit list of what **not** to touch. For changes touching schema, configuration, dependencies,
+or public contracts, include one line in `## Design` on how to revert safely if it breaks in
+production.
 
 ## Step 5 — Ask what is still unclear
 
@@ -216,8 +218,11 @@ For a feature: where it hooks in and what it touches — and, in a web runtime, 
 long-running piece, where it runs and how the user learns it finished. For a question: the answer.>
 
 ## Acceptance criteria
-- [ ] <checkable, specific — this is what /gku:implement builds against and what /gku:verify checks>
+- [ ] <observable outcome for a caller or user — not an implementation task like "add class X">
+- [ ] <failure or refusal case, or edge-case outcome, where relevant>
 - [ ] <for background work: the request returns without waiting for it, and how the result is reached>
+
+Test order: <test-first | test-after> — <one-line reason>
 
 ## Steps
 1. <what the step does, in one line>
@@ -255,6 +260,11 @@ first, then widen it, over every layer of one kind before the next — built lay
 nothing can be checked until the last step lands, and every step before it is proved only by
 its own unit test. A change that is one layer to begin with, a migration or a rename, keeps its
 obvious order.
+
+**Set `Test order:` at plan time** when the repository has a test command: default to
+`test-first` for `bug` and for `feature` steps covering pure logic, parsers, calculations,
+permissions, or contracts, and `test-after` for UI/layout, migrations, config, or docs.
+`/gku:implement` inherits this line directly.
 
 Omit acceptance criteria and steps for a pure question — the answer is the deliverable.
 

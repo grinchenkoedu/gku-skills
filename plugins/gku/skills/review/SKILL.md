@@ -153,6 +153,10 @@ when the criterion guards data, a permission or the live site.
 
 No task file → say so in one line, and skip it. The commit messages are not criteria.
 
+When the task file has a `## Do not touch` list, check `git diff --name-only <base>...HEAD`
+(plus uncommitted edits) against it: an unexplained edit to a listed path is a WARNING, or a
+BLOCKER when it guards data, permissions, or the live site.
+
 ## Step 3 — Review against this repository
 
 Open the profile's `standardsDoc` and apply *its* rules. There is no built-in style guide

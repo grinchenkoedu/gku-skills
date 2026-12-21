@@ -280,7 +280,7 @@ Then handle what breaks on a live site but not on your machine:
 
 - **Moodle plugins** — bump `$plugin->version` in `version.php` if a fix added or moved anything
   under `classes/`, or changed `db/` schema, caches or tasks.
-- **Front-end sources** — run the profile's build command if a fix touched them.
+- **Build** — run `profile.build` (when not `none`) through `exec.prefix` and quote its result.
 
 ## Step 8 — Report, and name the next step
 
