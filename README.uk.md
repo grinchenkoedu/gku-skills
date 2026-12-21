@@ -156,8 +156,9 @@ agy plugin install https://github.com/grinchenkoedu/gku-skills/tree/main/agy-plu
 Наберіть `/` в Antigravity — і в меню з'являться ті самі команди `/gku:*` (`/gku:init`,
 `/gku:research`, `/gku:plan`, `/gku:implement`, `/gku:review`, `/gku:fix`, `/gku:pr`,
 `/gku:pr-review`, `/gku:pr-resolve`, `/gku:verify`, `/gku:audit`). Його `hooks.json` тримає
-`scripts/guard.sh` увімкненим на `run_command`, доки плагін активний (блокує лише небезпечні
-прапорці git/gh і мовчить для всіх інших команд).
+`scripts/guard.sh` увімкненим на `run_command` на всю сесію, доки плагін активний — блокує
+force-push, `--amend`, `--no-verify`, пуші в `main`/`master`/`baseBranch`, `gh pr review --approve`
+та (за наявності `.gku/auto-run`) злиття й релізи, і мовчить для всіх інших команд.
 
 **Перехід зі старого `antigravity-skills` (`gku-*`):** приберіть старі плоскі каталоги, щоб
 вони не дублювали навички плагіна:

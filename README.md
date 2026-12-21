@@ -160,8 +160,9 @@ agy plugin install https://github.com/grinchenkoedu/gku-skills/tree/main/agy-plu
 Type `/` in Antigravity and you will see the same `/gku:*` commands (`/gku:init`, `/gku:research`,
 `/gku:plan`, `/gku:implement`, `/gku:review`, `/gku:fix`, `/gku:pr`, `/gku:pr-review`,
 `/gku:pr-resolve`, `/gku:verify`, `/gku:audit`). Its `hooks.json` keeps `scripts/guard.sh` active
-on `run_command` whenever the plugin is enabled (blocking only dangerous git/gh flags and staying
-silent on all other commands).
+on `run_command` for the whole session whenever the plugin is enabled — refusing forced pushes,
+`--amend`, `--no-verify`, pushes to `main`/`master`/`baseBranch`, `gh pr review --approve`, and
+(while `.gku/auto-run` is present) merges/releases, while staying silent on all other commands.
 
 **Migrating from the legacy `antigravity-skills` (`gku-*`) install:** remove the old flat
 directories so they do not duplicate the plugin skills:

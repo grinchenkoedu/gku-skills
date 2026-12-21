@@ -269,9 +269,10 @@ found here costs a minute; found in production it costs a white page.
 - No `lint` command, or `exec` fell back to a host without the toolchain → skip it and say the
   review is unlinted. Never report a lint that did not run.
 - **Lock files in the diff** → when lock files changed, run the ecosystem's read-only audit
-  (`composer audit`, `npm audit --omit=dev`, `pip-audit`) through `exec.prefix` when available
-  and online, quoting its summary line (note that it contacts the registry; if offline, report
-  it as skipped).
+  (`composer audit`, `npm audit --omit=dev`, or `pip-audit -r <changed-file>` when auditing a
+  requirements file — skip `pip-audit` if the container's installed environment does not match
+  the diff) through `exec.prefix` when available and online, quoting its summary line (note that
+  it contacts the registry; if offline, report it as skipped).
 
 ## Step 5 — Who else depends on what changed
 
