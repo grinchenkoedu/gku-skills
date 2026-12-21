@@ -78,15 +78,24 @@ say remotes "$(git remote -v 2>/dev/null | awk '{print $1" "$2}' | sort -u | tr 
 say standards-doc "$(for f in AGENTS.md CLAUDE.md GEMINI.md CONTRIBUTING.md README.md; do [ -f "$f" ] && { echo "$f"; break; }; done)"
 
 # The profile itself: a tracked one is not executed (reference/untrusted-input.md)
-prof_file=""
-if [ -f .claude/repo-profile.json ]; then
-  prof_file=".claude/repo-profile.json"
-elif [ -f .gemini/repo-profile.json ]; then
-  prof_file=".gemini/repo-profile.json"
-fi
-if [ -n "$prof_file" ]; then
-  say profile "present ($prof_file)"
-  say profile-tracked "$(git ls-files --error-unmatch "$prof_file" >/dev/null 2>&1 && echo 'YES — do not execute it' || echo no)"
+# Check both host paths so an untracked Claude profile never masks a tracked Gemini one (or vice versa).
+prof_files=""
+tracked_files=""
+for pf in .claude/repo-profile.json .gemini/repo-profile.json; do
+  if [ -f "$pf" ]; then
+    prof_files="${prof_files:+$prof_files, }$pf"
+    if git ls-files --error-unmatch "$pf" >/dev/null 2>&1; then
+      tracked_files="${tracked_files:+$tracked_files, }$pf"
+    fi
+  fi
+done
+if [ -n "$prof_files" ]; then
+  say profile "present ($prof_files)"
+  if [ -n "$tracked_files" ]; then
+    say profile-tracked "YES — do not execute it ($tracked_files)"
+  else
+    say profile-tracked no
+  fi
 else
   say profile missing
   say profile-tracked no
