@@ -1,11 +1,14 @@
-# claude-skills — notes for Claude
+# gku-skills — notes for Claude and Antigravity
 
-A Claude Code marketplace of two plugins, not an application. `gku`: eleven skills as markdown
-under `plugins/gku/skills/`, shared rules under `plugins/gku/reference/`, three agents, five
-shell scripts (three hooks under `plugins/gku/scripts/`, two helpers under `plugins/gku/bin/`),
-and eval suites that assert the skills still say what they claim. `gku-hud`, optional: a mod —
-TypeScript the Claude Code engine runs, with no package.json and no build — that draws a pane
-over `.tasks/` and `.gku/reports/`. Nothing here runs a product — the "runtime" is a Claude Code
+A multi-agent plugin repository of two toolkits, not an application. `plugins/gku/` is the
+canonical source (Claude Code plugin): eleven skills as markdown under `plugins/gku/skills/`,
+shared rules under `plugins/gku/reference/`, three agents, five shell scripts (three hooks under
+`plugins/gku/scripts/`, two helpers under `plugins/gku/bin/`), and eval suites that assert the
+skills still say what they claim. `agy-plugins/gku/` is the committed native Antigravity plugin
+generated deterministically from `plugins/gku/` plus `scripts/agy-overlay/` by
+`scripts/build-agy.py`. `gku-hud`, optional: a Claude Code mod — TypeScript the Claude Code
+engine runs, with no package.json and no build — that draws a pane over `.tasks/` and
+`.gku/reports/`. Nothing here runs a product — the "runtime" is a Claude Code or Antigravity
 session that has the plugins installed.
 
 ## Commands
@@ -15,8 +18,8 @@ session that has the plugins installed.
 | Install | none — no dependency manifest exists |
 | Test | `bash evals/run-all.sh` |
 | Lint | `docker run --rm -v "${PWD}":/mnt -w /mnt koalaman/shellcheck:stable --severity=warning <file>` |
-| Build | none |
-| Run | none locally; `claude plugin validate .` is the closest thing to loading it |
+| Build | `python3 scripts/build-agy.py` (check freshness with `python3 scripts/build-agy.py --check`) |
+| Run | none locally; `claude plugin validate .` and `agy plugin validate agy-plugins/gku --strict` are the closest things to loading it |
 | gku-hud | `claude plugin validate plugins/gku-hud && claude plugin test plugins/gku-hud`; run it with `claude --plugin-dir plugins/gku-hud`, then `/gku-hud:tasks` |
 
 These run on the host (`exec.kind: host`): there is no container for the project itself, and

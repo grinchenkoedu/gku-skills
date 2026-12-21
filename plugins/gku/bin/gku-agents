@@ -16,13 +16,12 @@
 # It lives in bin/ because Claude Code puts a plugin's bin/ directory on PATH,
 # so a skill calls it by name — `gku-agents` — with no path to resolve.
 
-if [ -n "${PLUGIN_ROOT:-}" ] || [ "${GKU_HOST:-}" = "agy" ]; then
-  candidates="claude copilot opencode"
-else
-  candidates="agy copilot opencode"
-fi
-
-for name in $candidates; do
+for name in claude agy copilot opencode; do
+  if [ -n "${PLUGIN_ROOT:-}" ] || [ "${GKU_HOST:-}" = "agy" ]; then
+    [ "$name" = "agy" ] && continue
+  else
+    [ "$name" = "claude" ] && continue
+  fi
   path="$(command -v "$name" 2>/dev/null)" || continue
   [ -n "$path" ] && printf '%s: %s\n' "$name" "$path"
 done

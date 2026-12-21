@@ -1,12 +1,12 @@
-# claude-skills
+# gku-skills
 
 **🇬🇧 English** · [🇺🇦 Українська](README.uk.md)
 
 <p>
-  <img src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Claude Code" /> <img src="https://img.shields.io/badge/macOS_%7C_Linux_%7C_Windows-4A4A4A?style=for-the-badge" alt="macOS | Linux | Windows" /> <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" /> <a href="https://github.com/grinchenkoedu/claude-skills/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/grinchenkoedu/claude-skills/checks.yml?branch=main&style=for-the-badge&label=Checks" alt="Checks" /></a> <img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Claude Code" /> <img src="https://img.shields.io/badge/Google_Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Google Antigravity" /> <img src="https://img.shields.io/badge/macOS_%7C_Linux_%7C_Windows-4A4A4A?style=for-the-badge" alt="macOS | Linux | Windows" /> <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" /> <a href="https://github.com/grinchenkoedu/gku-skills/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/grinchenkoedu/gku-skills/checks.yml?branch=main&style=for-the-badge&label=Checks" alt="Checks" /></a> <img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License: MIT" />
 </p>
 
-Skills for [Claude Code](https://claude.com/claude-code) that cover an ordinary
+Skills for [Claude Code](https://claude.com/claude-code) and [Google Antigravity](https://antigravity.google) that cover an ordinary
 development day: work out what to build, build it, check your own work, review a colleague's
 pull request, deal with the comments on yours, and prove the result actually works.
 
@@ -135,16 +135,38 @@ store commands that work there. WSL also works and behaves like Linux.
 
 ## Installation
 
+### Claude Code
+
 In Claude Code, run these two commands:
 
 ```
-/plugin marketplace add grinchenkoedu/claude-skills
+/plugin marketplace add grinchenkoedu/gku-skills
 /plugin install gku@grinchenkoedu
 ```
 
 That is all. Type `/` and you will see `/gku:init`, `/gku:audit`, `/gku:research`, `/gku:plan`,
 `/gku:implement`, `/gku:review`, `/gku:fix`, `/gku:pr`, `/gku:pr-review`, `/gku:pr-resolve` and
 `/gku:verify` in the list.
+
+### Google Antigravity (`agy`)
+
+Install the native Antigravity plugin (`agy-plugins/gku`, built from `plugins/gku/` via
+`python3 scripts/build-agy.py`):
+
+```bash
+agy plugin install https://github.com/grinchenkoedu/gku-skills/tree/main/agy-plugins/gku
+```
+
+Type `/` in Antigravity and you will see the same `/gku:*` commands (`/gku:init`, `/gku:research`,
+`/gku:plan`, `/gku:implement`, `/gku:review`, `/gku:fix`, `/gku:pr`, `/gku:pr-review`,
+`/gku:pr-resolve`, `/gku:verify`, `/gku:audit`).
+
+**Migrating from the legacy `antigravity-skills` (`gku-*`) install:** remove the old flat
+directories so they do not duplicate the plugin skills:
+
+```bash
+rm -rf ~/.gemini/skills/gku-* ~/.gemini/skills/gku-reference
+```
 
 ### Updating
 

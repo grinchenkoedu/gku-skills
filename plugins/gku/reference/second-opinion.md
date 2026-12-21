@@ -33,6 +33,7 @@ after a review goes unread; the dialog is the offer. Its text says:
 | Agent | Code goes to |
 |---|---|
 | `agy` | Google, through Antigravity, to whichever model it runs |
+| `claude` | Anthropic, through Claude Code, to whichever model it runs (offered when running inside Antigravity) |
 | `copilot` | GitHub Copilot, to the model it picks |
 | `opencode` | whatever provider its configured model is on (`opencode models`); a local one, such as LM Studio, keeps it on the machine |
 
@@ -87,6 +88,7 @@ flag, and do not add one that grants a tool:
 | Agent | Command |
 |---|---|
 | `agy` | `agy -p "<prompt>" --mode plan --print-timeout 600s --output-format json` — the review is `.response` |
+| `claude` | `claude -p "<prompt>" --permission-mode plan --tools Read,Grep,Glob --strict-mcp-config --mcp-config '{"mcpServers":{}}' --output-format json` — only the three read tools exist, no MCP server is loaded, and the review is `.result` |
 | `copilot` | `copilot -p "<prompt>" -s --allow-all-tools --disable-builtin-mcps --available-tools view glob grep --deny-tool shell --deny-tool write --deny-tool url` — only the three read tools exist, no MCP server is loaded, and the deny rules override the allow |
 | `opencode` | `OPENCODE_CONFIG_CONTENT='{"agent":{"gku-second-opinion":{"mode":"primary","description":"read-only reviewer","permission":{"*":"deny","read":"allow","grep":"allow","glob":"allow","list":"allow"}}}}' opencode run --agent gku-second-opinion "<prompt>"` |
 

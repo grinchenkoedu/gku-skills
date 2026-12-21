@@ -1,12 +1,12 @@
-# claude-skills
+# gku-skills
 
 [🇬🇧 English](README.md) · **🇺🇦 Українська**
 
 <p>
-  <img src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Claude Code" /> <img src="https://img.shields.io/badge/macOS_%7C_Linux_%7C_Windows-4A4A4A?style=for-the-badge" alt="macOS | Linux | Windows" /> <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" /> <a href="https://github.com/grinchenkoedu/claude-skills/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/grinchenkoedu/claude-skills/checks.yml?branch=main&style=for-the-badge&label=Checks" alt="Checks" /></a> <img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Claude Code" /> <img src="https://img.shields.io/badge/Google_Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Google Antigravity" /> <img src="https://img.shields.io/badge/macOS_%7C_Linux_%7C_Windows-4A4A4A?style=for-the-badge" alt="macOS | Linux | Windows" /> <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" /> <a href="https://github.com/grinchenkoedu/gku-skills/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/grinchenkoedu/gku-skills/checks.yml?branch=main&style=for-the-badge&label=Checks" alt="Checks" /></a> <img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License: MIT" />
 </p>
 
-Набір навичок (skills) для [Claude Code](https://claude.com/claude-code) на звичайний робочий
+Набір навичок (skills) для [Claude Code](https://claude.com/claude-code) та [Google Antigravity](https://antigravity.google) на звичайний робочий
 день розробника: розібратися, що треба зробити, зробити, перевірити себе, відрецензувати чужий
 пул-реквест, розібрати коментарі до свого — і переконатися, що результат справді працює.
 
@@ -131,16 +131,38 @@ Linux.
 
 ## Встановлення
 
+### Claude Code
+
 У Claude Code виконайте дві команди:
 
 ```
-/plugin marketplace add grinchenkoedu/claude-skills
+/plugin marketplace add grinchenkoedu/gku-skills
 /plugin install gku@grinchenkoedu
 ```
 
 Готово. Наберіть `/` — і в списку з'являться `/gku:init`, `/gku:audit`, `/gku:research`,
 `/gku:plan`, `/gku:implement`, `/gku:review`, `/gku:fix`, `/gku:pr`, `/gku:pr-review`,
 `/gku:pr-resolve` та `/gku:verify`.
+
+### Google Antigravity (`agy`)
+
+Встановіть нативний плагін для Antigravity (`agy-plugins/gku`, збирається з `plugins/gku/`
+командою `python3 scripts/build-agy.py`):
+
+```bash
+agy plugin install https://github.com/grinchenkoedu/gku-skills/tree/main/agy-plugins/gku
+```
+
+Наберіть `/` в Antigravity — і в меню з'являться ті самі команди `/gku:*` (`/gku:init`,
+`/gku:research`, `/gku:plan`, `/gku:implement`, `/gku:review`, `/gku:fix`, `/gku:pr`,
+`/gku:pr-review`, `/gku:pr-resolve`, `/gku:verify`, `/gku:audit`).
+
+**Перехід зі старого `antigravity-skills` (`gku-*`):** приберіть старі плоскі каталоги, щоб
+вони не дублювали навички плагіна:
+
+```bash
+rm -rf ~/.gemini/skills/gku-* ~/.gemini/skills/gku-reference
+```
 
 ### Оновлення
 
