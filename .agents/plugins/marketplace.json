@@ -1,0 +1,15 @@
+{
+  "name": "grinchenkoedu",
+  "interface": {
+    "displayName": "GKU Skills"
+  },
+  "plugins": [
+    {
+      "name": "gku",
+      "source": {
+        "source": "github",
+        "url": "https://github.com/grinchenkoedu/gku-skills/tree/main/agy-plugins/gku"
+      }
+    }
+  ]
+}
