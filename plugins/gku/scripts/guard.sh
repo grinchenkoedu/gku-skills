@@ -1,24 +1,23 @@
 #!/usr/bin/env bash
-# The gku guard — a PreToolUse hook on Bash. /gku:implement, /gku:fix, /gku:pr
-# and /gku:pr-resolve register it when they are invoked, and Claude Code keeps
-# it for the rest of the session, on later turns as well.
+# The gku guard — a safety gate for Git and GitHub CLI commands.
 #
-# Reads the hook's JSON on stdin, looks at tool_input.command, and refuses
-# (exit 2, reason on stderr) what reference/exec.md's "The guard" section lists:
+# Supports both hosts:
+# 1. Claude Code PreToolUse hook on Bash (registered by /gku:implement, /gku:fix,
+#    /gku:pr and /gku:pr-resolve): reads tool_input.command on stdin, exits 2
+#    with reason on stderr when refused, 0 when allowed.
+# 2. Antigravity PreToolUse hook on run_command (in hooks.json): reads
+#    toolCall.args.CommandLine on stdin, exits 0 and emits
+#    {"decision":"deny","reason":"..."} or {"decision":"allow"} on stdout.
+#
+# Refuses what reference/exec.md's "The guard" section lists:
 #   git push --force / --force-with-lease / -f
 #   git commit --amend
 #   --no-verify on any git command
 #   git push to the base branch (main, master, or the profile's baseBranch)
 #   gh pr review --approve — the run that wrote a change is not its reviewer
-# and, while an unattended run is in progress, the commands that end or ship a
-# change rather than propose one:
+# and, while an unattended run is in progress (.gku/auto-run), the commands that
+# end or ship a change rather than propose one:
 #   gh pr merge, gh release, gh workflow run, gh api ... /merge
-# `.gku/auto-run` is what makes a run unattended: /gku:implement --auto writes
-# it and removes it when the run ends. Without that file a person is watching,
-# and a merge they ask for is theirs to ask for — the guard stays out of it, as
-# reference/untrusted-input.md already says it should: only the developer,
-# typing in the conversation, lifts one of these.
-# Everything else exits 0 and the command runs.
 #
 # Ported from claude-rpg's plugins/rpg/scripts/guard.sh — MIT, same author
 # (Yevhen Matasar), reworded for gku's vocabulary.
@@ -38,15 +37,53 @@ field() { # field <key> <jq path> — that JSON string value, jq where there is 
   fi
 }
 
-cmd="$(field command '.tool_input.command')"
-[ -n "$cmd" ] || exit 0
-case "$cmd" in *git*|*gh*) ;; *) exit 0 ;; esac
+is_antigravity=0
+cmd=""
+hook_cwd=""
 
-# The payload names the session's directory; the hook's own cwd need not be the
-# project, and a profile — or a marker — read from the wrong place is neither.
-hook_cwd="$(field cwd '.cwd')"
+if [ -n "$has_jq" ]; then
+  agy_cmd="$(printf '%s' "$input" | jq -r '.toolCall.args.CommandLine // empty' 2>/dev/null)"
+  if [ -n "$agy_cmd" ]; then
+    is_antigravity=1
+    cmd="$agy_cmd"
+    hook_cwd="$(printf '%s' "$input" | jq -r '.cwd // .workspacePaths[0] // empty' 2>/dev/null)"
+  else
+    cmd="$(field command '.tool_input.command')"
+    hook_cwd="$(field cwd '.cwd')"
+  fi
+else
+  if printf '%s' "$input" | grep -q '"toolCall"'; then
+    is_antigravity=1
+    cmd="$(field CommandLine '.toolCall.args.CommandLine')"
+    hook_cwd="$(field cwd '.cwd')"
+  else
+    cmd="$(field command '.tool_input.command')"
+    hook_cwd="$(field cwd '.cwd')"
+  fi
+fi
 
-refuse() { printf 'The gku guard refuses: %s\n' "$1" >&2; exit 2; }
+allow() {
+  if [ "$is_antigravity" -eq 1 ]; then
+    printf '{"decision":"allow"}\n'
+  fi
+  exit 0
+}
+
+refuse() {
+  local reason="$1"
+  if [ "$is_antigravity" -eq 1 ]; then
+    local escaped
+    escaped="$(printf '%s' "$reason" | sed 's/\\/\\\\/g; s/"/\\"/g')"
+    printf '{"decision":"deny","reason":"The gku guard refuses: %s"}\n' "$escaped"
+    exit 0
+  else
+    printf 'The gku guard refuses: %s\n' "$reason" >&2
+    exit 2
+  fi
+}
+
+[ -n "$cmd" ] || allow
+case "$cmd" in *git*|*gh*) ;; *) allow ;; esac
 
 # Match against the command with quoted text blanked out: a commit message
 # that names a flag — git commit -m "never pass --no-verify" — is talk about
@@ -90,8 +127,6 @@ if [ -n "$ship" ]; then
   # the run that wrote the marker used the primary one (reference/reports.md).
   dir="${hook_cwd:-$PWD}"
   root=""
-  # Resolve the common dir first: empty means no checkout here, and cd-ing to
-  # "/.." on the way past would silently land on the filesystem root.
   common="$(cd "$dir" 2>/dev/null && git rev-parse --git-common-dir 2>/dev/null)"
   [ -n "$common" ] && root="$(cd "$dir" && cd "$common/.." 2>/dev/null && pwd)"
   marker="${root:-$dir}/.gku/auto-run"
@@ -102,19 +137,22 @@ fi
 
 base=""
 if [ -n "$has_jq" ]; then
-  profile="${hook_cwd:+$hook_cwd/}.claude/repo-profile.json"
-  [ -f "$profile" ] && base="$(jq -r '.baseBranch // empty' "$profile" 2>/dev/null)"
+  profile=""
+  if [ "$is_antigravity" -eq 1 ] && [ -f "${hook_cwd:+$hook_cwd/}.gemini/repo-profile.json" ]; then
+    profile="${hook_cwd:+$hook_cwd/}.gemini/repo-profile.json"
+  elif [ -f "${hook_cwd:+$hook_cwd/}.claude/repo-profile.json" ]; then
+    profile="${hook_cwd:+$hook_cwd/}.claude/repo-profile.json"
+  elif [ -f "${hook_cwd:+$hook_cwd/}.gemini/repo-profile.json" ]; then
+    profile="${hook_cwd:+$hook_cwd/}.gemini/repo-profile.json"
+  fi
+  [ -n "$profile" ] && base="$(jq -r '.baseBranch // empty' "$profile" 2>/dev/null)"
 fi
-# The ref can arrive after a space or after a colon (HEAD:main), carry a
-# leading + (which is itself a forced push), and spell itself out in full
-# (refs/heads/main). All four shapes push to the same branch.
+
 for b in main master ${base:+"$base"}; do
-  # A branch name is a literal here, not a pattern: release.1 must not also
-  # match release01.
   b_re="$(printf '%s' "$b" | sed -E 's|[^a-zA-Z0-9_/-]|\\&|g')"
   if printf '%s' "$scan" | grep -Eq "git[^|;&]*push[^|;&]*([[:space:]]|:)\+?(refs/heads/)?$b_re([[:space:]]|:|\$)"; then
     refuse "a push to the base branch '$b'. A change lands through a pull request — /gku:pr opens it."
   fi
 done
 
-exit 0
+allow

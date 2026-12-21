@@ -165,6 +165,34 @@ rm -f "$work/.gku/auto-run"
 repo_cases 'jq-repo'
 [ -x "$nojq/git" ] && repo_cases 'no-jq-repo' "$nojq"
 
+# Antigravity PreToolUse hook protocol: exits 0 always, emits {"decision":"allow"} or {"decision":"deny","reason":...}
+agy_run() { # agy_run <label> <expected decision: allow|deny> <json-escaped command> [PATH]
+  local label="$1" want="$2" cmd="$3" path="${4-}" out rc
+  if [ -n "$path" ]; then
+    out="$( cd "$work" && printf '{"cwd":"%s","toolCall":{"name":"run_command","args":{"CommandLine":"%s"}}}' "$work" "$cmd" | PATH="$path" /bin/bash "$guard" 2>/dev/null )"
+  else
+    out="$( cd "$work" && printf '{"cwd":"%s","toolCall":{"name":"run_command","args":{"CommandLine":"%s"}}}' "$work" "$cmd" | "$guard" 2>/dev/null )"
+  fi
+  rc=$?
+  if [ "$rc" -ne 0 ] || ! printf '%s' "$out" | grep -q "\"decision\"[[:space:]]*:[[:space:]]*\"$want\""; then
+    printf 'FAIL  %-10s want=%s rc=%s out=%s  %s\n' "$label" "$want" "$rc" "$out" "$cmd"
+    fails=$((fails + 1))
+  fi
+}
+
+agy_cases() {
+  local label="$1" path="${2-}"
+  agy_run "$label" deny  'git push --force origin x' "$path"
+  agy_run "$label" deny  'git commit --amend -m \"x\"' "$path"
+  agy_run "$label" deny  'git push origin main' "$path"
+  agy_run "$label" deny  'gh pr review 12 --approve' "$path"
+  agy_run "$label" allow 'git push origin feature/x' "$path"
+  agy_run "$label" allow 'ls -la' "$path"
+}
+
+agy_cases 'agy-jq'
+[ -x "$nojq/sed" ] && agy_cases 'agy-nojq' "$nojq"
+
 rm -rf "$work"
 if [ "$fails" -eq 0 ]; then
   printf 'guard: all cases pass\n'
