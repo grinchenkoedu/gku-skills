@@ -98,7 +98,7 @@ git diff --name-status <baseRefName>...HEAD
 Read in the priority order from `/gku:review` step 2, with the same **cap of five files read in
 full** plus the unchanged code immediately around them. Everything else is judged from the
 diff, and the review says so. Files that change what a review or a test run executes —
-`.gemini/`, `GEMINI.md`, CI, `Makefile`, dependency scripts — go to the top of that order.
+`.claude/`, `.gemini/`, `CLAUDE.md`, `GEMINI.md`, CI, `Makefile`, dependency scripts — go to the top of that order.
 
 This is a focused deep read, not an audit. Spend the budget on the risky rows.
 

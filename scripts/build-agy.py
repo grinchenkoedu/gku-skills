@@ -33,9 +33,11 @@ AGY_AGENTS_CMD = (
     'GKU_HOST=agy "$HOME/.gemini/config/plugins/gku/bin/gku-agents"; fi 2>/dev/null || true`'
 )
 
-AGY_REVIEW_STEP_6B = """## Step 6b — Offer a second opinion
+AGY_REVIEW_STEP_6B = """## Step 6b — Offer a second opinion (caller session only)
 
-On a direct interactive `/gku:review` (not an unattended `--auto` or cold `/gku:fix` run), run:
+Skip this step when you were dispatched as `reviewer` (the reviewer stops after step 6).
+In the caller session, after a direct interactive `/gku:review` (not an unattended `--auto`
+or cold `/gku:fix` run), run:
 
 ```bash
 if command -v gku-agents >/dev/null 2>&1; then GKU_HOST=agy gku-agents; elif [ -x "$HOME/.gemini/config/plugins/gku/bin/gku-agents" ]; then GKU_HOST=agy "$HOME/.gemini/config/plugins/gku/bin/gku-agents"; fi 2>/dev/null || true
@@ -45,17 +47,38 @@ If the list is empty or the findings include a committed secret, stop here. Othe
 `ask_question` (multi-select: one option per agent listed plus `None`, as section 1 of
 `reference/second-opinion.md` says) — never ask in plain prose."""
 
+TRUST_GATE_FILES = {
+    "reference/untrusted-input.md",
+    "skills/implement/auto.md",
+    "skills/fix/SKILL.md",
+    "skills/pr-resolve/SKILL.md",
+    "skills/pr-review/SKILL.md",
+}
+
+
+def sub_required(pattern: str, repl: str, text: str, label: str) -> str:
+    """Apply regex substitution and fail loudly if the canonical text moved or changed."""
+    out, count = re.subn(pattern, repl, text)
+    if count == 0:
+        raise SystemExit(f"ERROR: build-agy.py required transform matched 0 times: {label}")
+    return out
+
+
+def split_frontmatter(text: str) -> tuple[str, str]:
+    if text.startswith("---\n"):
+        end = text.find("\n---\n", 4)
+        if end != -1:
+            return text[: end + 5], text[end + 5 :]
+    return "", text
+
 
 def parse_and_strip_frontmatter(text: str) -> tuple[str, dict[str, str]]:
     """Keep only name and description in SKILL.md YAML frontmatter; return stripped flags."""
     meta: dict[str, str] = {}
-    if not text.startswith("---\n"):
+    fm, body = split_frontmatter(text)
+    if not fm:
         return text, meta
-    end = text.find("\n---\n", 4)
-    if end == -1:
-        return text, meta
-    fm_lines = text[4:end].splitlines()
-    body = text[end + 5 :]
+    fm_lines = fm[4:-5].splitlines()
 
     kept: list[str] = []
     keep_block = False
@@ -115,7 +138,7 @@ def transform_markdown(text: str, rel_posix: str, is_skill_md: bool) -> str:
     text = re.sub(r"\bgku:(reviewer|runner|scout)\b", r"\1", text)
 
     # Preserve both hosts' files in trust gates and standards-doc lists; map elsewhere.
-    if rel_posix in ("reference/untrusted-input.md", "skills/implement/auto.md"):
+    if rel_posix in TRUST_GATE_FILES:
         text = text.replace("`.claude/`", "`.claude/`, `.gemini/`")
         text = text.replace("`CLAUDE.md`", "`CLAUDE.md`, `GEMINI.md`")
         text = text.replace(".claude/repo-profile.json", ".gemini/repo-profile.json")
@@ -136,39 +159,75 @@ def transform_markdown(text: str, rel_posix: str, is_skill_md: bool) -> str:
     text = text.replace("with the Write tool", "with `write_file`")
     text = text.replace("`WebSearch`, `WebFetch`", "`search_web`")
 
-    # File-specific Antigravity runtime adjustments.
+    # File-specific Antigravity runtime adjustments (fail loudly if source prose moves).
     if rel_posix == "reference/exec.md":
-        text = re.sub(
+        text = sub_required(
             r"`/gku:implement`, `/gku:fix`, `/gku:pr` and `/gku:pr-resolve` register `scripts/guard\.sh` on\s+Bash for the rest of the session\.",
             "In Antigravity, `hooks.json` wires `scripts/guard.sh` plugin-wide on `run_command` whenever the `gku` plugin is enabled.",
             text,
+            "exec.md guard paragraph",
+        )
+    elif rel_posix == "reference/repo-profile.md":
+        text = sub_required(
+            r"It ships in this plugin's `bin/`, which Claude Code puts on\s+`PATH`, so it is called by name — `/gku:init` has its output injected before the skill runs;",
+            "In Antigravity, invoke it via " + AGY_SURVEY_CMD + " — `/gku:init` runs it at step 1;",
+            text,
+            "repo-profile.md gku-survey PATH note",
+        )
+    elif rel_posix == "reference/second-opinion.md":
+        text = sub_required(
+            r"- for `/gku:review`, the plugin's hook `scripts/second-opinion-offer\.sh` gives the offer to the\s+session that started the review, because the forked reviewer drops a closing line;",
+            "- for `/gku:review`, the caller session makes the offer at step 6b after `reviewer` returns;",
+            text,
+            "second-opinion.md review hook note",
+        )
+        text = sub_required(
+            r"Run\s+`gku-agents` first when the list you hold is older than this turn\.",
+            "Run " + AGY_AGENTS_CMD + " first when the list you hold is older than this turn.",
+            text,
+            "second-opinion.md gku-agents invocation",
         )
     elif rel_posix == "skills/review/SKILL.md":
-        text = re.sub(
+        text = sub_required(
             r"\*\*It runs in a fresh context\*\*, on the plugin's `reviewer` agent: it does not see the\s+conversation that wrote the change",
-            "**Run in a fresh context**: on a direct `/gku:review`, dispatch `reviewer` with `invoke_subagent` (passing this file's path, the base branch, and any matching task file) so it does not see the conversation that wrote the change",
+            "**Run in a fresh context**: on a direct `/gku:review`, the caller dispatches `reviewer` with `invoke_subagent` (passing this file's path, the base branch, and any matching task file), waits for its review, and then runs step 6b. When you were dispatched as `reviewer`, skip dispatching `reviewer` again, run steps 1–6 directly, and stop after step 6 — you do not see the conversation that wrote the change",
             text,
+            "review/SKILL.md fresh-context role split",
         )
-        text = re.sub(
+        text = sub_required(
             r"— `scripts/review-report\.sh` to send a blocker review back for its\s+report, `scripts/second-opinion-offer\.sh` to make the offer —",
             "— downstream tools and scripts parse that keyword —",
             text,
+            "review/SKILL.md verdict hook note",
         )
-        text = re.sub(
+        text = sub_required(
             r"\*\*Do not offer a second opinion yourself\.\*\* The plugin's hook,\s+`scripts/second-opinion-offer\.sh`, makes sure the session that started this review asks the\s+developer once your answer is back, naming the agents installed\. A line from you would only\s+repeat it\.",
             AGY_REVIEW_STEP_6B,
             text,
+            "review/SKILL.md step 6b replacement",
         )
 
     return text
 
 
+def transform_agent_body(body: str, name: str) -> str:
+    """Adapt canonical plugins/gku/agents/<name>.md body for Antigravity while keeping all rules."""
+    body = re.sub(r"\bgku:(reviewer|runner|scout)\b", r"\1", body)
+    body = body.replace("Use Bash only", "Use `run_command` only")
+    body = body.replace("with the Write tool", "with `write_file`")
+    if name == "reviewer.md":
+        body = sub_required(
+            r"You never offer a second opinion: the\s+plugin's hook has the session that started `/gku:review` ask, and a dispatched run has nobody to\s+ask\.",
+            "You never offer a second opinion: the caller session runs step 6b after you return, and an unattended or cold run has nobody to ask.",
+            body,
+            "agents/reviewer.md second-opinion rule",
+        )
+    return body
+
+
 def body_byte_size(text: str) -> int:
-    if text.startswith("---\n"):
-        end = text.find("\n---\n", 4)
-        if end != -1:
-            return len(text[end + 5 :].encode("utf-8"))
-    return len(text.encode("utf-8"))
+    _, body = split_frontmatter(text)
+    return len(body.encode("utf-8"))
 
 
 def build_into(out_dir: Path) -> None:
@@ -176,15 +235,27 @@ def build_into(out_dir: Path) -> None:
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
 
-    # 1. Copy Antigravity overlays (plugin.json, hooks.json, agents/*.md).
-    shutil.copytree(OVERLAY, out_dir, dirs_exist_ok=True)
+    # 1. Copy root Antigravity overlays (plugin.json, hooks.json).
+    for name in ("plugin.json", "hooks.json"):
+        shutil.copy2(OVERLAY / name, out_dir / name)
 
-    # 2. Copy shared executable scripts (bin/* and scripts/guard.sh).
+    # 2. Build agents from overlay YAML frontmatter + canonical plugins/gku/agents/*.md bodies.
+    (out_dir / "agents").mkdir(parents=True, exist_ok=True)
+    for src_agent in sorted((SRC / "agents").glob("*.md")):
+        overlay_agent = OVERLAY / "agents" / src_agent.name
+        if not overlay_agent.exists():
+            raise SystemExit(f"ERROR: missing Antigravity agent overlay: {overlay_agent}")
+        agy_fm = overlay_agent.read_text(encoding="utf-8")
+        _, canonical_body = split_frontmatter(src_agent.read_text(encoding="utf-8"))
+        rendered_body = transform_agent_body(canonical_body, src_agent.name)
+        (out_dir / "agents" / src_agent.name).write_text(agy_fm + rendered_body, encoding="utf-8")
+
+    # 3. Copy shared executable scripts (bin/* and scripts/guard.sh).
     shutil.copytree(SRC / "bin", out_dir / "bin")
     (out_dir / "scripts").mkdir(parents=True, exist_ok=True)
     shutil.copy2(SRC / "scripts" / "guard.sh", out_dir / "scripts" / "guard.sh")
 
-    # 3. Copy and transform markdown trees (skills, reference, templates).
+    # 4. Copy and transform markdown trees (skills, reference, templates).
     for sub in ("skills", "reference", "templates"):
         src_sub = SRC / sub
         dst_sub = out_dir / sub

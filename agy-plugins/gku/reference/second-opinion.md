@@ -2,8 +2,7 @@
 
 Both review skills end with this offer when `gku-agents` lists an agent CLI gku can run
 read-only:
-- for `/gku:review`, the plugin's hook `scripts/second-opinion-offer.sh` gives the offer to the
-  session that started the review, because the forked reviewer drops a closing line;
+- for `/gku:review`, the caller session makes the offer at step 6b after `reviewer` returns;
 - `/gku:pr-review` makes the offer at its step 6b.
 
 A different model, from a different vendor, misses different things. This is how its findings
@@ -21,8 +20,7 @@ developer to remove the secret first.
 ## 1. Which agents — one dialog
 
 Ask with the ask_question tool, once: one multi-select question, an option per agent
-`gku-agents` lists with the service its code goes to, and a `None` option that ends this. Run
-`gku-agents` first when the list you hold is older than this turn. A question asked in prose
+`gku-agents` lists with the service its code goes to, and a `None` option that ends this. Run `if command -v gku-agents >/dev/null 2>&1; then GKU_HOST=agy gku-agents; elif [ -x "$HOME/.gemini/config/plugins/gku/bin/gku-agents" ]; then GKU_HOST=agy "$HOME/.gemini/config/plugins/gku/bin/gku-agents"; fi 2>/dev/null || true` first when the list you hold is older than this turn. A question asked in prose
 after a review goes unread; the dialog is the offer. Its text says:
 - the agent runs in this directory and can read any file in it, the ignored ones included,
   such as `.env` — the brief asks it to keep to the files git tracks, but that is a request,

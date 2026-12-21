@@ -12,7 +12,7 @@ reviewer would say, so you fix it before a bot or a colleague finds it.
 
 Review-only. It never edits your code, never commits, never pushes, never posts anything.
 
-**Run in a fresh context**: on a direct `/gku:review`, dispatch `reviewer` with `invoke_subagent` (passing this file's path, the base branch, and any matching task file) so it does not see the conversation that wrote the change, and nothing from that conversation costs it a token. What it
+**Run in a fresh context**: on a direct `/gku:review`, the caller dispatches `reviewer` with `invoke_subagent` (passing this file's path, the base branch, and any matching task file), waits for its review, and then runs step 6b. When you were dispatched as `reviewer`, skip dispatching `reviewer` again, run steps 1–6 directly, and stop after step 6 — you do not see the conversation that wrote the change, and nothing from that conversation costs it a token. What it
 needs, it reads — the branch, the task file, the commit bodies, and the arguments below. The
 review comes back into the conversation as its answer, where `/gku:fix` finds it.
 
@@ -263,9 +263,10 @@ found here costs a minute; found in production it costs a white page.
 - No `lint` command, or `exec` fell back to a host without the toolchain → skip it and say the
   review is unlinted. Never report a lint that did not run.
 - **Lock files in the diff** → when lock files changed, run the ecosystem's read-only audit
-  (`composer audit`, `npm audit --omit=dev`, `pip-audit`) through `exec.prefix` when available
-  and online, quoting its summary line (note that it contacts the registry; if offline, report
-  it as skipped).
+  (`composer audit`, `npm audit --omit=dev`, or `pip-audit -r <changed-file>` when auditing a
+  requirements file — skip `pip-audit` if the container's installed environment does not match
+  the diff) through `exec.prefix` when available and online, quoting its summary line (note that
+  it contacts the registry; if offline, report it as skipped).
 
 ## Step 5 — Who else depends on what changed
 
@@ -349,9 +350,11 @@ it is there if they would rather it were applied for them.
 Suggest it; do not run it. This skill does not edit, and the developer decides whether a finding
 is worth acting on.
 
-## Step 6b — Offer a second opinion
+## Step 6b — Offer a second opinion (caller session only)
 
-On a direct interactive `/gku:review` (not an unattended `--auto` or cold `/gku:fix` run), run:
+Skip this step when you were dispatched as `reviewer` (the reviewer stops after step 6).
+In the caller session, after a direct interactive `/gku:review` (not an unattended `--auto`
+or cold `/gku:fix` run), run:
 
 ```bash
 if command -v gku-agents >/dev/null 2>&1; then GKU_HOST=agy gku-agents; elif [ -x "$HOME/.gemini/config/plugins/gku/bin/gku-agents" ]; then GKU_HOST=agy "$HOME/.gemini/config/plugins/gku/bin/gku-agents"; fi 2>/dev/null || true

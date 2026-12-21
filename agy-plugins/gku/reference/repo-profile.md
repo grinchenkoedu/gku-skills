@@ -59,8 +59,7 @@ it — a repository with no test command does not get a made-up one.
 ## Detection, in order
 
 **Start from the survey.** `gku-survey` gathers every marker below in one read-only pass and
-prints it as `key: value` lines. It ships in this plugin's `bin/`, which Claude Code puts on
-`PATH`, so it is called by name — `/gku:init` has its output injected before the skill runs;
+prints it as `key: value` lines. In Antigravity, invoke it via `if command -v gku-survey >/dev/null 2>&1; then gku-survey; elif [ -x "$HOME/.gemini/config/plugins/gku/bin/gku-survey" ]; then "$HOME/.gemini/config/plugins/gku/bin/gku-survey"; fi 2>/dev/null || true` — `/gku:init` runs it at step 1;
 any other skill that must detect a profile runs it once. Read those rows first, and check by
 hand only what they did not settle:
 

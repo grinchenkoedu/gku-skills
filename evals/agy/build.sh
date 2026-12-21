@@ -28,7 +28,7 @@ fi
 for f in "$agy_dir"/skills/*/*.md; do
   [ -f "$f" ] || continue
   rel="${f#"$agy_dir/"}"
-  if grep -qE '!\`[^`]+\`' "$f"; then
+  if grep -qE '!`[^`]+`' "$f"; then
     note "agy $rel still contains Claude inline shell injection !\`...\`"
   fi
   if grep -q 'gathered before this skill ran' "$f"; then
@@ -49,26 +49,36 @@ for f in "$agy_dir"/skills/*/*.md; do
   fi
 done
 
-# Review skill on Antigravity must dispatch reviewer via invoke_subagent and offer Step 6b itself.
+# Review skill on Antigravity must distinguish caller vs dispatched reviewer,
+# keep "You never offer a second opinion" in agents/reviewer.md, and carry Step 6b.
 rev="$agy_dir/skills/review/SKILL.md"
 grep -q 'invoke_subagent' "$rev" || note 'agy review/SKILL.md does not instruct dispatching reviewer via invoke_subagent'
+grep -q 'dispatched as `reviewer`' "$rev" || note 'agy review/SKILL.md does not tell dispatched reviewer to skip re-dispatching itself'
 grep -q '## Step 6b — Offer a second opinion' "$rev" || note 'agy review/SKILL.md is missing Step 6b second-opinion offer'
-grep -q 'second-opinion-offer.sh' "$rev" && note 'agy review/SKILL.md still references unshipped second-opinion-offer.sh'
-grep -q 'review-report.sh' "$rev" && note 'agy review/SKILL.md still references unshipped review-report.sh'
+grep -q 'You never offer a second opinion' "$agy_dir/agents/reviewer.md" || note 'agy agents/reviewer.md dropped "You never offer a second opinion" rule'
+for f in "$rev" "$agy_dir/reference/second-opinion.md"; do
+  rel="${f#"$agy_dir/"}"
+  grep -q 'second-opinion-offer.sh' "$f" && note "agy $rel still references unshipped second-opinion-offer.sh"
+  grep -q 'review-report.sh' "$f" && note "agy $rel still references unshipped review-report.sh"
+done
 
 # Trust gates must protect both .claude/ and .gemini/ (and CLAUDE.md + GEMINI.md).
-untrusted="$agy_dir/reference/untrusted-input.md"
-grep -q '\.claude/' "$untrusted" || note 'agy reference/untrusted-input.md dropped .claude/ from trust gates'
-grep -q 'CLAUDE\.md' "$untrusted" || note 'agy reference/untrusted-input.md dropped CLAUDE.md from trust gates'
-grep -q '\.gemini/' "$untrusted" || note 'agy reference/untrusted-input.md missing .gemini/ in trust gates'
-grep -q 'GEMINI\.md' "$untrusted" || note 'agy reference/untrusted-input.md missing GEMINI.md in trust gates'
+for rel in reference/untrusted-input.md skills/fix/SKILL.md skills/pr-resolve/SKILL.md skills/pr-review/SKILL.md; do
+  f="$agy_dir/$rel"
+  grep -q '\.claude/' "$f" || note "agy $rel dropped .claude/ from trust gates"
+  grep -q 'CLAUDE\.md' "$f" || note "agy $rel dropped CLAUDE.md from trust gates"
+  grep -q '\.gemini/' "$f" || note "agy $rel missing .gemini/ in trust gates"
+  grep -q 'GEMINI\.md' "$f" || note "agy $rel missing GEMINI.md in trust gates"
+done
 
 # Always-on Antigravity guard must be documented in agy exec.md.
 grep -q 'hooks.json' "$agy_dir/reference/exec.md" || note 'agy reference/exec.md does not document plugin-wide hooks.json guard'
 
 # Antigravity helper invocations must set GKU_HOST=agy and resolve installed plugin bin/ path.
 grep -q 'GKU_HOST=agy' "$agy_dir/skills/pr-review/SKILL.md" || note 'agy pr-review/SKILL.md does not set GKU_HOST=agy when calling gku-agents'
+grep -q 'GKU_HOST=agy' "$agy_dir/reference/second-opinion.md" || note 'agy reference/second-opinion.md does not set GKU_HOST=agy when calling gku-agents'
 grep -q 'plugins/gku/bin/gku-survey' "$agy_dir/skills/init/SKILL.md" || note 'agy init/SKILL.md does not resolve installed plugins/gku/bin/gku-survey'
+grep -q 'plugins/gku/bin/gku-survey' "$agy_dir/reference/repo-profile.md" || note 'agy reference/repo-profile.md does not resolve installed plugins/gku/bin/gku-survey'
 
 if command -v agy >/dev/null 2>&1; then
   if ! agy plugin validate "$agy_dir" --strict >/dev/null 2>&1; then

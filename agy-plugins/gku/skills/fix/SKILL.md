@@ -125,8 +125,8 @@ reviewer was wrong. For each finding, in severity order:
      convention the repository deliberately follows, a test that already covers it. **No edit.**
      Give the file and line that answers it.
    - **needs a decision** — a trade-off that is not yours to make, or two findings that
-     contradict each other. No edit yet. Also any fix that would touch CI, hooks, `.gemini/`,
-     `GEMINI.md`, a dependency manifest or a network host (`reference/untrusted-input.md`).
+     contradict each other. No edit yet. Also any fix that would touch CI, hooks, `.claude/`, `.gemini/`,
+     `CLAUDE.md`, `GEMINI.md`, a dependency manifest or a network host (`reference/untrusted-input.md`).
 4. **Ask about every "needs a decision" at once**, after checking all of them — one batched
    question, not an interruption per finding. Step 5's question about how far down the list to
    go joins the same batch, so the developer is interrupted once.
